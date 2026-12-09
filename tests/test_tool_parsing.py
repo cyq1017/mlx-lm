@@ -314,6 +314,17 @@ class TestToolParsing(unittest.TestCase):
             ],
         )
 
+    def test_pythonic_fallback_preserves_quoted_literals(self):
+        # The parameter name "from" cannot be parsed as a Python keyword argument.
+        text = """[transfer(from="42", label='None', count=2)]"""
+        self.assertEqual(
+            pythonic.parse_tool_call(text),
+            {
+                "name": "transfer",
+                "arguments": {"from": "42", "label": "None", "count": 2},
+            },
+        )
+
     def test_pythonic_invalid_calls(self):
         for test_case in ['[manim-video(mode="plan")]', 'get_time(location="Paris")']:
             with self.assertRaises(ValueError):

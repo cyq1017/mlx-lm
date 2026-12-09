@@ -98,7 +98,11 @@ def parse_tool_call(text: str, tools: Any | None = None) -> ToolCall | list[Tool
     for match in _tool_args_regex.finditer(args_str):
         bare = match.group("bare")
         key = match.group("key").strip()
-        value = bare.strip() if bare is not None else match.group("quoted")
+        if bare is None:
+            arguments[key] = match.group("quoted")
+            continue
+
+        value = bare.strip()
 
         # Try to parse the value using ast.literal_eval
         try:
